@@ -254,9 +254,6 @@ each Storybook version range:
 - For Storybook versions: `>= 10.0.0 < 11.0.0` supported addon version: `>= 0.10.0`
 - For Storybook versions: `>= 11.0.0 < 12.0.0` supported addon version: `>= 0.11.0`
 
-In Storybook 11.0.0, editing another dotted control can make the Controls panel
-show an earlier control's initial value. The preview retains both edits.
-
 Using Storybook versions outside of the ranges above may work, but is not guaranteed and may result in unexpected behaviour.
 
 ## Notes
