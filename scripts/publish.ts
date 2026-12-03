@@ -94,7 +94,8 @@ async function main() {
     }
   }
 
-  const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf8"));
+  const originalPackageJson = fs.readFileSync(packageJsonPath, "utf8");
+  const packageJson = JSON.parse(originalPackageJson);
   const currentVersion = packageJson.version;
   const newVersion = createUpdatedVersion(currentVersion);
   ensureChangelogHasNotes(newVersion);
@@ -104,7 +105,13 @@ async function main() {
   fs.writeFileSync(packageJsonPath, newPackageJsonString);
 
   console.log("Publishing version", newVersion, "...");
-  await cmdNpm(["publish"]);
+  try {
+    await cmdNpm(["publish"]);
+  } catch (error) {
+    // Restore the original version so a failed publish can be retried.
+    fs.writeFileSync(packageJsonPath, originalPackageJson);
+    throw error;
+  }
   console.log("✅ Published version", newVersion);
 
   console.log("Adding...");
@@ -206,13 +213,15 @@ async function run({cmd, args, cwd}: {cmd: "npm" | "git"; args: string[]; cwd: s
     const spawnedProcess = spawn(cmd, args, {
       cwd,
       shell: isWindows && cmd === "npm", // due to node issue https://github.com/nodejs/node/issues/52554#issuecomment-2060026269
+      // npm needs terminal input and output to complete interactive 2FA.
+      stdio: cmd === "npm" ? "inherit" : "pipe",
     });
 
-    spawnedProcess.stdout.setEncoding("utf8");
-    spawnedProcess.stdout.on("data", console.log);
+    spawnedProcess.stdout?.setEncoding("utf8");
+    spawnedProcess.stdout?.on("data", console.log);
 
-    spawnedProcess.stderr.setEncoding("utf8");
-    spawnedProcess.stderr.on("data", console.error);
+    spawnedProcess.stderr?.setEncoding("utf8");
+    spawnedProcess.stderr?.on("data", console.error);
 
     const cmdString = `${cmd} ${args.join(" ")} [cwd=${cwd}]`;
     spawnedProcess.on("close", (code) => {
