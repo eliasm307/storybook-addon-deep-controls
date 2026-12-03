@@ -64,9 +64,9 @@ const POJO_PROTOTYPES = [Object.prototype, null];
 export function isPojo(val: unknown): val is Record<string, unknown> {
   return Boolean(
     typeof val === "object" &&
-      val &&
-      POJO_PROTOTYPES.includes(Object.getPrototypeOf(val)) &&
-      !isReactElement(val),
+    val &&
+    POJO_PROTOTYPES.includes(Object.getPrototypeOf(val)) &&
+    !isReactElement(val),
   );
 }
 

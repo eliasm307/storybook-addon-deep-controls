@@ -1,7 +1,6 @@
-import type {
-  InputType,
-  StoryContextForEnhancers,
-} from "storybook/internal/types" with {"resolution-mode": "import"};
+import type {InputType, StoryContextForEnhancers} from "storybook/internal/types" with {
+  "resolution-mode": "import",
+};
 import type {DeepControlsAddonParameters} from "../..";
 import {isPojo, setProperty} from "./general";
 
@@ -251,7 +250,7 @@ export function createFlattenedArgTypes(
     // parameters: context.parameters,
     userDefinedArgTypes,
   });
-  const argTypesOut = {...(context.argTypes ?? {})}; // shallow clone to avoid mutating original arg types object
+  const argTypesOut = {...context.argTypes}; // shallow clone to avoid mutating original arg types object
   const controlMatcherEntries = Object.entries(context.parameters.controls?.matchers ?? {});
 
   /*

@@ -38,17 +38,8 @@ jobs:
         # Use the repository's Yarn 4 release on runners that ship Yarn 1.
         run: node .yarn/releases/yarn-4.9.2.cjs install --immutable
 
-      - name: Run exports check
-        run: npm run --prefix packages/addon check-exports
-
-      - name: Run lint
-        run: npm run lint
-
-      - name: Run type check
-        run: npm run check-types
-
-      - name: Run format check
-        run: npm run format
+      - name: Run checks
+        run: npm run check
 
       - name: Run addon unit tests
         run: npm run --prefix packages/addon test
