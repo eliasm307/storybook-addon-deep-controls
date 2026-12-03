@@ -244,13 +244,18 @@ export const SomeStory: Story = {
 
 ## Compatibility
 
-Compatibility of this addon is tested with different versions of Storybook and the following are the supported version ranges:
+The ranges below list the first addon release that declares peer support for
+each Storybook version range:
 
 - For Storybook versions: `>= 7.0.0 < 8.5.0` supported addon version: `>= 0.9.x`
 - For Storybook versions: `>= 8.5.0 < 9.0.0` supported addon version: None
   - This Storybook version range is not supported due to the Storybook issue: https://github.com/storybookjs/storybook/issues/31707
 - For Storybook versions: `>= 9.0.0 < 10.0.0` supported addon version: `>= 0.9.x`
-- For Storybook versions: `>= 10.0.0` supported addon version: `>= 0.10.x`
+- For Storybook versions: `>= 10.0.0 < 11.0.0` supported addon version: `>= 0.10.0`
+- For Storybook versions: `>= 11.0.0 < 12.0.0` supported addon version: `>= 0.11.0`
+
+In Storybook 11.0.0, editing another dotted control can make the Controls panel
+show an earlier control's initial value. The preview retains both edits.
 
 Using Storybook versions outside of the ranges above may work, but is not guaranteed and may result in unexpected behaviour.
 
