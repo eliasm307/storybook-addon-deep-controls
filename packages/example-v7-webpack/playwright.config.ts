@@ -42,7 +42,7 @@ export default defineConfig({
 
   /** @see https://playwright.dev/docs/api/class-testconfig#test-config-web-server */
   webServer: {
-    command: "npm run storybook",
+    command: process.env.STORYBOOK_ADDON_PREBUILT === "true" ? "npm run storybook:prebuilt" : "npm run storybook",
     url: `http://localhost:${STORYBOOK_V7_PORT}/`,
     reuseExistingServer: !process.env.CI,
     timeout: 120 * 1000,

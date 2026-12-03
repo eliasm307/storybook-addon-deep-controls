@@ -6,6 +6,7 @@
   },
   "scripts": {
     "storybook": "echo 'Starting storybook' && npm run addon:build && cross-env VITE_CJS_TRACE=true storybook dev -p 6300",
+    "storybook:prebuilt": "echo 'Starting storybook' && cross-env VITE_CJS_TRACE=true storybook dev -p 6300",
     "storybook:watch": "cross-env VITE_CJS_TRACE=true nodemon",
     "test": "npm --prefix ../example-v11-generic run playwright:vite -- test --fail-on-flaky-tests",
     "test:ui": "npm --prefix ../example-v11-generic run playwright:vite -- test --ui",

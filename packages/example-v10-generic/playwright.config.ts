@@ -45,7 +45,7 @@ export default defineConfig({
 
   /** @see https://playwright.dev/docs/api/class-testconfig#test-config-web-server */
   webServer: {
-    command: CONFIG.devCommand,
+    command: process.env.STORYBOOK_ADDON_PREBUILT === "true" ? `${CONFIG.devCommand}:prebuilt` : CONFIG.devCommand,
     url: `http://localhost:${STORYBOOK_PORT}/`,
     reuseExistingServer: !process.env.CI,
     timeout: TEST_TIMEOUT_MS,

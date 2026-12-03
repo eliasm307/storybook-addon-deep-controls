@@ -6,6 +6,7 @@
   },
   "scripts": {
     "storybook": "echo 'Starting storybook' && npm run addon:build && storybook dev -p 6007 --no-open",
+    "storybook:prebuilt": "echo 'Starting storybook' && storybook dev -p 6007 --no-open",
     "storybook:watch": "nodemon",
     "addon:build": "echo 'Building addon...' && npm --prefix ../addon run build",
     "build": "npm run addon:build && storybook build",

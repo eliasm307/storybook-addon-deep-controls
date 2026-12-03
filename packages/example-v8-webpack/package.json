@@ -6,6 +6,7 @@
   },
   "scripts": {
     "storybook": "echo 'Starting storybook' && npm run addon:build && storybook dev -p 6008 --no-open",
+    "storybook:prebuilt": "echo 'Starting storybook' && storybook dev -p 6008 --no-open",
     "storybook:watch": "nodemon",
     "test": "npm --prefix ../example-v8-generic run playwright:v8-webpack -- test --fail-on-flaky-tests",
     "test:ui": "npm --prefix ../example-v8-generic run playwright:v8-webpack -- test --ui",

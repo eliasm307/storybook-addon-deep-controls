@@ -13,8 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # NOTE: its faster to run everything in one job for now rather than parallel jobs,
-  # where the overhead of starting a new job and installing deps etc is not worth it
+  # Share dependency and browser setup across the Storybook suites.
   pr-check-main-job:
     runs-on: ubuntu-latest
     steps:
@@ -72,21 +71,28 @@ jobs:
         if: steps.cache-playwright.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps
 
-      # The v11 suite uses the runner's Google Chrome for Storybook's Chrome 147+ requirement.
-      - name: Run Storybook v11-vite e2e tests
-        run: npm run --prefix packages/example-v11-vite test
+      # Build shared addon output before starting the parallel Storybook servers.
+      - name: Build addon for Storybook tests
+        run: |
+          npm run build:addon
+          echo "STORYBOOK_ADDON_PREBUILT=true" >> "$GITHUB_ENV"
 
-      - name: Run Storybook v10-vite e2e tests
-        run: npm run --prefix packages/example-v10-vite test
+      - parallel:
+          # The v11 suite uses the runner's Google Chrome for Storybook's Chrome 147+ requirement.
+          - name: Run Storybook v11-vite e2e tests
+            run: npm run --prefix packages/example-v11-vite test
 
-      - name: Run Storybook v9-vite e2e tests
-        run: npm run --prefix packages/example-v9-vite test
+          - name: Run Storybook v10-vite e2e tests
+            run: npm run --prefix packages/example-v10-vite test
 
-      - name: Run Storybook v8-vite e2e tests
-        run: npm run --prefix packages/example-v8-vite test
+          - name: Run Storybook v9-vite e2e tests
+            run: npm run --prefix packages/example-v9-vite test
 
-      - name: Run Storybook v8-webpack e2e tests
-        run: npm run --prefix packages/example-v8-webpack test
+          - name: Run Storybook v8-vite e2e tests
+            run: npm run --prefix packages/example-v8-vite test
 
-      - name: Run Storybook v7-webpack e2e tests
-        run: npm run --prefix packages/example-v7-webpack test
+          - name: Run Storybook v8-webpack e2e tests
+            run: npm run --prefix packages/example-v8-webpack test
+
+          - name: Run Storybook v7-webpack e2e tests
+            run: npm run --prefix packages/example-v7-webpack test

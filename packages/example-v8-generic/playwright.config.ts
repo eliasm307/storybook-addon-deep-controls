@@ -12,6 +12,8 @@ import {CONFIG, STORYBOOK_PORT, TEST_TIMEOUT_MS} from "./src/utils/constants.js"
  */
 export default defineConfig({
   testDir: "./src/stories",
+  // Vite and Webpack share this config and can run on the same runner.
+  outputDir: `test-results/${STORYBOOK_PORT}`,
   globalSetup: require.resolve("./global-setup"),
   /* Run tests in files in parallel */
   fullyParallel: true,
@@ -22,7 +24,7 @@ export default defineConfig({
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: [["html", {open: "never"}]],
+  reporter: [["html", {open: "never", outputFolder: `playwright-report/${STORYBOOK_PORT}`}]],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */
@@ -45,7 +47,7 @@ export default defineConfig({
 
   /** @see https://playwright.dev/docs/api/class-testconfig#test-config-web-server */
   webServer: {
-    command: CONFIG.devCommand,
+    command: process.env.STORYBOOK_ADDON_PREBUILT === "true" ? `${CONFIG.devCommand}:prebuilt` : CONFIG.devCommand,
     url: `http://localhost:${STORYBOOK_PORT}/`,
     reuseExistingServer: !process.env.CI,
     timeout: TEST_TIMEOUT_MS,
