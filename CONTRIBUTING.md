@@ -18,7 +18,7 @@ For end-to-end tests, in some cases there is a `packages/example-*-generic` pack
 
 For running the local addon with Storybook use the example apps in the `packages/` directory with the `example-` prefix and a storybook version and framework.
 
-The example apps have scripts to run Storybook with the local addon (ie `yarn storybook`) and also to run Storybook with the addon in watch mode (ie `yarn storybook:watch`).
+From an example app directory, run `npm run storybook` to start Storybook with the local addon or `npm run storybook:watch` to run it with the addon in watch mode.
 
 ## Production Example
 
