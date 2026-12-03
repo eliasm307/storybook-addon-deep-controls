@@ -69,7 +69,7 @@
     "build-pack": "npm run build && npm pack --pack-destination=dist"
   },
   "peerDependencies": {
-    "storybook": ">= 7.0.0 < 8.5.0 || >= 9.0.0 < 11.0.0"
+    "storybook": ">= 7.0.0 < 8.5.0 || >= 9.0.0 < 12.0.0"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.2",

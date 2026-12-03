@@ -1,0 +1,33 @@
+{
+  "name": "storybook-addon-deep-controls-example-v11-vite",
+  "private": true,
+  "installConfig": {
+    "hoistingLimits": "workspaces"
+  },
+  "scripts": {
+    "storybook": "echo 'Starting storybook' && npm run addon:build && cross-env VITE_CJS_TRACE=true storybook dev -p 6300",
+    "storybook:watch": "cross-env VITE_CJS_TRACE=true nodemon",
+    "test": "npm --prefix ../example-v11-generic run playwright:vite -- test",
+    "test:ui": "npm --prefix ../example-v11-generic run playwright:vite -- test --ui",
+    "test:codegen": "npm --prefix ../example-v11-generic run playwright:vite -- codegen http://localhost:6300/",
+    "addon:build": "echo 'Building addon...' && npm --prefix ../addon run build",
+    "build": "npm run addon:build && storybook build"
+  },
+  "devDependencies": {
+    "@storybook-addon-deep-controls/common-internal": "workspace:*",
+    "@storybook/addon-docs": "11.0.0",
+    "@storybook/builder-vite": "11.0.0",
+    "@storybook/react": "11.0.0",
+    "@storybook/react-vite": "11.0.0",
+    "@types/react": "18.3.23",
+    "@vitejs/plugin-react": "4.5.2",
+    "cross-env": "7.0.3",
+    "nodemon": "3.1.10",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "storybook": "11.0.0",
+    "storybook-addon-deep-controls": "workspace:*",
+    "typescript": "5.9.3",
+    "vite": "6.3.5"
+  }
+}

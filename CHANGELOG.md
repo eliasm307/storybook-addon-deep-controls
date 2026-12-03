@@ -1,3 +1,7 @@
+## 0.11.0
+
+- Update supported versions to include Storybook 11
+
 ## 0.10.0
 
 - Add `storybook` v10 to supported versions and add tests, to resolve [#68](https://github.com/eliasm307/storybook-addon-deep-controls/issues/68)

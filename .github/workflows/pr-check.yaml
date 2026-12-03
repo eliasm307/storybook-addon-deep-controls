@@ -24,12 +24,19 @@ jobs:
       - name: Use Node.js
         uses: actions/setup-node@v3
         with:
-          node-version: "20"
+          # Storybook 11 requires Node.js 22.12 or newer.
+          node-version: "24"
           registry-url: "https://registry.npmjs.org"
-          cache: "yarn"
+
+      - name: Cache Yarn packages
+        uses: actions/cache@v4
+        with:
+          path: .yarn/cache
+          key: ${{ runner.os }}-yarn-${{ hashFiles('yarn.lock') }}
 
       - name: Install dependencies
-        run: yarn install --immutable
+        # Use the repository's Yarn 4 release on runners that ship Yarn 1.
+        run: node .yarn/releases/yarn-4.9.2.cjs install --immutable
 
       - name: Run exports check
         run: npm run --prefix packages/addon check-exports
@@ -64,6 +71,10 @@ jobs:
       - name: Install Playwright Browsers
         if: steps.cache-playwright.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps
+
+      # The v11 suite uses the runner's Google Chrome for Storybook's Chrome 147+ requirement.
+      - name: Run Storybook v11-vite e2e tests
+        run: npm run --prefix packages/example-v11-vite test
 
       - name: Run Storybook v10-vite e2e tests
         run: npm run --prefix packages/example-v10-vite test
