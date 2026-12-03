@@ -10,7 +10,7 @@
     "addon:build": "echo 'Building addon...' && npm --prefix ../addon run build",
     "build": "npm run addon:build && storybook build",
     "playwright": "node ../../node_modules/playwright/cli.js",
-    "test": "npm run playwright -- test",
+    "test": "npm run playwright -- test --fail-on-flaky-tests",
     "test:ui": "npm run playwright -- test --ui",
     "test:codegen": "npm run playwright -- codegen http://localhost:6007/"
   },
