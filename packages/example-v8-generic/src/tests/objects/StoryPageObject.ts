@@ -1,5 +1,4 @@
 import {type Page, expect} from "playwright/test";
-import {setTimeout} from "timers/promises";
 import type {ControlExpectation} from "../types";
 import {StorybookArgsTableObject} from "./ArgsTableObject";
 
@@ -8,19 +7,19 @@ class Assertions {
   constructor(private object: StoryPageObject) {}
 
   async actualConfigMatches(expectedConfig: Record<string, unknown>) {
-    await setTimeout(1000); // wait for change to be applied, reduces flakiness
-    const actualConfigText = await this.object.previewIframeLocator
+    // Preview updates arrive asynchronously after control changes.
+    const config = this.object.previewIframeLocator
       .locator("#storybook-root") // docs are rendered but not visible, so here we are specifying the main story root
-      .locator("#actual-config-json")
-      .innerText();
-    expect(JSON.parse(actualConfigText), "output config equals").toEqual(expectedConfig);
+      .locator("#actual-config-json");
+    await expect
+      .poll(async () => JSON.parse(await config.innerText()), {message: "output config equals"})
+      .toEqual(expectedConfig);
   }
 
   async controlsMatch(expectedControlsMap: Record<string, ControlExpectation>) {
     // check controls count to make sure we are not missing any
-    const actualControlsAddonTabTitle = await this.object.addonPanelTabsLocator.textContent();
     const expectedControlEntries = Object.entries(expectedControlsMap);
-    expect(actualControlsAddonTabTitle?.trim(), "controls tab title equals").toEqual(
+    await expect(this.object.addonPanelTabsLocator, "controls tab title equals").toHaveText(
       `Controls${expectedControlEntries.length}`,
     );
 
@@ -36,9 +35,6 @@ class Waits {
   constructor(private object: StoryPageObject) {}
 
   async previewIframeLoaded() {
-    await this.object.previewIframeLocator.owner().isVisible();
-    await this.object.previewLoader.isHidden();
-
     // wait for iframe to have attribute
     await this.object.page.waitForSelector(
       `iframe[title="storybook-preview-iframe"][data-is-loaded="true"]`,

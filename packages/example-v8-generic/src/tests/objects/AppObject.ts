@@ -12,8 +12,11 @@ class Assertions {
    * @param expectedStoryId Can be story or Docs id
    */
   async activePageIdEquals(expectedStoryId: string) {
-    const actualId = await this.object.storiesTreeLocator.getAttribute("data-highlighted-item-id");
-    expect(actualId, {message: "active story id"}).toEqual(expectedStoryId);
+    // Storybook updates the highlighted item asynchronously after navigation.
+    await expect(this.object.storiesTreeLocator, "active story id").toHaveAttribute(
+      "data-highlighted-item-id",
+      expectedStoryId,
+    );
   }
 }
 
