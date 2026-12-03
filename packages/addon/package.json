@@ -65,7 +65,7 @@
     "build": "concurrently --timings --prefix-colors auto --kill-others-on-fail \"tsc -p tsconfig.build.esm.json\" \"tsc -p tsconfig.build.cjs.json\"",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check-exports": "attw --pack . --ignore-rules untyped-resolution false-cjs",
+    "check:exports": "attw --pack . --ignore-rules untyped-resolution false-cjs",
     "build-pack": "npm run build && npm pack --pack-destination=dist"
   },
   "peerDependencies": {

@@ -1,6 +1,5 @@
 import type {Page} from "@playwright/test";
 import {expect} from "@playwright/test";
-import {setTimeout} from "timers/promises";
 import {STORYBOOK_V7_PORT} from "./constants";
 
 type ControlExpectation =
@@ -22,11 +21,16 @@ class Assertions {
   constructor(private object: StorybookPageObject) {}
 
   async actualConfigMatches(expectedConfig: Record<string, unknown>) {
-    await setTimeout(1000); // wait for changes to be applied, reduces flakiness
-    const actualConfigText = await this.object.previewIframeLocator
-      .locator("#actual-config-json")
-      .innerText();
-    expect(JSON.parse(actualConfigText), "output config equals").toEqual(expectedConfig);
+    // Preview updates arrive asynchronously after control changes.
+    await expect
+      .poll(
+        async () =>
+          JSON.parse(
+            await this.object.previewIframeLocator.locator("#actual-config-json").innerText(),
+          ),
+        {message: "output config equals"},
+      )
+      .toEqual(expectedConfig);
   }
 
   /**
@@ -38,13 +42,11 @@ class Assertions {
    */
   async controlsMatch(expectedControlsMap: Record<string, ControlExpectation>) {
     // check controls count to make sure we are not missing any
-    const actualControlsAddonTabTitle = await this.object.page
-      .locator("#tabbutton-addon-controls")
-      .textContent();
     const expectedControlEntries = Object.entries(expectedControlsMap);
-    expect(actualControlsAddonTabTitle?.trim(), "controls tab title equals").toEqual(
-      `Controls${expectedControlEntries.length}`,
-    );
+    await expect(
+      this.object.page.locator("#tabbutton-addon-controls"),
+      "controls tab title equals",
+    ).toHaveText(`Controls${expectedControlEntries.length}`);
 
     // check control values
     for (const [controlName, expectedRawValue] of expectedControlEntries) {
@@ -74,17 +76,17 @@ class Assertions {
       if (typeof expectedRawValue === "object") {
         // handle radio controls
         if (expectedRawValue.type === "radio") {
-          const actualOptions = await this.object.getOptionsForRadioControl(controlName);
-          expect(actualOptions, `control "${controlName}" radio input options`).toEqual(
-            expectedRawValue.options,
-          );
+          await expect
+            .poll(() => this.object.getOptionsForRadioControl(controlName), {
+              message: `control "${controlName}" radio input options`,
+            })
+            .toEqual(expectedRawValue.options);
           continue;
         }
 
         // handle color inputs
         if (expectedRawValue.type === "color") {
-          const actualValue = await this.object.getValueForColorInput(controlName);
-          expect(actualValue, `control "${controlName}" color value`).toEqual(
+          await expect(controlInput, `control "${controlName}" color value`).toHaveValue(
             expectedRawValue.value,
           );
           continue;
@@ -93,9 +95,9 @@ class Assertions {
 
       // handle boolean toggles
       if (typeof expectedRawValue === "boolean") {
-        expect(await controlInput.isChecked(), `control "${controlName}" is checked`).toEqual(
-          expectedRawValue,
-        );
+        await expect(controlInput, `control "${controlName}" is checked`).toBeChecked({
+          checked: expectedRawValue,
+        });
         continue;
       }
 
@@ -108,8 +110,11 @@ class Assertions {
   }
 
   async activeStoryIdEquals(expectedStoryId: string) {
-    const actualId = await this.object.storiesTreeLocator.getAttribute("data-highlighted-item-id");
-    expect(actualId, {message: "active story id"}).toEqual(expectedStoryId);
+    // Storybook updates the highlighted item asynchronously after navigation.
+    await expect(this.object.storiesTreeLocator, "active story id").toHaveAttribute(
+      "data-highlighted-item-id",
+      expectedStoryId,
+    );
   }
 }
 

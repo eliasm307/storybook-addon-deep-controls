@@ -70,17 +70,17 @@ class Assertions {
             trRow.locator("label[for^='control-']"),
             `control "${controlName}" radio input options`,
           ).toHaveText(expectedControl.options);
-          expect(
-            await this.object.getCheckedOptionForRadioControl(controlName, trRow),
-            `control "${controlName}" radio input checked option`,
-          ).toEqual(expectedControl.value);
+          await expect
+            .poll(() => this.object.getCheckedOptionForRadioControl(controlName, trRow), {
+              message: `control "${controlName}" radio input checked option`,
+            })
+            .toEqual(expectedControl.value);
           continue;
         }
 
         // assert color controls
         if (expectedControl.type === "color") {
-          const actualValue = await this.object.getValueForColorInput(controlName, trRow);
-          expect(actualValue, `control "${controlName}" color value`).toEqual(
+          await expect(control.inputLocator, `control "${controlName}" color value`).toHaveValue(
             expectedControl.value,
           );
           continue;
@@ -151,8 +151,9 @@ class Assertions {
   }
 
   private async assertBooleanControl(control: ControlDetails, expected: BooleanControlExpectation) {
-    const actualValue = await control.inputLocator.isChecked();
-    expect(actualValue, `control "${control.name}" is checked`).toEqual(expected.value);
+    await expect(control.inputLocator, `control "${control.name}" is checked`).toBeChecked({
+      checked: expected.value,
+    });
 
     await this.assertRow(control, expected);
   }
@@ -172,10 +173,17 @@ class Assertions {
   private async assertRow(control: ControlDetails, expected: GeneralControlRowExpectation) {
     // assert is required
     const requiredMarkerLocator = control.rowLocator.locator("td span[title=Required]");
-    const isRequiredMarkerVisible = await requiredMarkerLocator.isVisible();
-    expect(isRequiredMarkerVisible, `control "${control.name}" required marker is visible`).toEqual(
-      expected.isRequired ?? false,
-    );
+    if (expected.isRequired) {
+      await expect(
+        requiredMarkerLocator,
+        `control "${control.name}" required marker is visible`,
+      ).toBeVisible();
+    } else {
+      await expect(
+        requiredMarkerLocator,
+        `control "${control.name}" required marker is hidden`,
+      ).toBeHidden();
+    }
 
     if (expected.descriptionLines) {
       if (typeof this.config.descriptionColumnIndex !== "number") {
@@ -184,11 +192,12 @@ class Assertions {
       const descriptionLocator = control.rowLocator
         .locator("td")
         .nth(this.config.descriptionColumnIndex);
-      const actualDescriptionText = await descriptionLocator.innerText();
-      const actualLines = actualDescriptionText.split("\n").map((line) => line.trim());
-      expect(actualLines, `control "${control.name}" description equals`).toEqual(
-        expected.descriptionLines,
-      );
+      await expect
+        .poll(
+          async () => (await descriptionLocator.innerText()).split("\n").map((line) => line.trim()),
+          {message: `control "${control.name}" description equals`},
+        )
+        .toEqual(expected.descriptionLines);
     }
   }
 

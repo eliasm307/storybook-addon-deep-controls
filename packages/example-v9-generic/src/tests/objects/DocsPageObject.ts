@@ -6,9 +6,6 @@ class Waits {
   constructor(private object: DocsPageObject) {}
 
   async previewIframeLoaded() {
-    await this.object.previewIframeLocator.owner().isVisible();
-    await this.object.previewLoader.isHidden();
-
     // wait for iframe to have attribute
     await this.object.page.waitForSelector(
       `iframe[title="storybook-preview-iframe"][data-is-loaded="true"]`,
@@ -24,10 +21,11 @@ class Assertions {
   constructor(private object: DocsPageObject) {}
 
   async actualConfigMatches(expectedConfig: Record<string, unknown>) {
-    const actualConfigText = await this.object.docsRoot // story is rendered but not visible, so here we are specifying the docs root
-      .locator("#actual-config-json")
-      .innerText();
-    expect(JSON.parse(actualConfigText), "output config equals").toEqual(expectedConfig);
+    // Story is rendered but not visible, so read the docs root while updates settle.
+    const config = this.object.docsRoot.locator("#actual-config-json");
+    await expect
+      .poll(async () => JSON.parse(await config.innerText()), {message: "output config equals"})
+      .toEqual(expectedConfig);
   }
 
   async controlsMatch(expectedControlsMap: Record<string, ControlExpectation>) {
