@@ -2,7 +2,7 @@ import type {InputType, StoryContextForEnhancers} from "storybook/internal/types
   "resolution-mode": "import",
 };
 import type {DeepControlsAddonParameters} from "../..";
-import {isPojo, setProperty} from "./general";
+import {isPojo, setProperty} from "./general.js";
 
 /** @internal */
 export const INTERNAL_STATE_SYMBOL = Symbol("deepControlsInternalState");
