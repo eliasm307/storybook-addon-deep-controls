@@ -1,3 +1,8 @@
+## 0.11.1
+
+- Fix `ERR_MODULE_NOT_FOUND` when importing `storybook-addon-deep-controls/preview` in native Node.js ESM ([#75](https://github.com/eliasm307/storybook-addon-deep-controls/issues/75))
+- Add native Node.js tests for the ESM and CommonJS preview exports
+
 ## 0.11.0
 
 - Update supported versions to include Storybook 11

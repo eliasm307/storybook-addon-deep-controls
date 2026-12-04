@@ -1,7 +1,7 @@
 import type {ProjectAnnotations, Renderer, StrictArgTypes} from "storybook/internal/types" with {
   "resolution-mode": "import",
 };
-import {createFlattenedArgTypes, createFlattenedArgs, expandObject} from "./utils/story";
+import {createFlattenedArgTypes, createFlattenedArgs, expandObject} from "./utils/story.js";
 
 // todo test it does not do anything custom if deepControls is not enabled
 const preview: ProjectAnnotations<Renderer> = {
