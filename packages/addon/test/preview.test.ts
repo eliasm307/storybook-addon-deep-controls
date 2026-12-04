@@ -4,22 +4,38 @@ import {fileURLToPath} from "node:url";
 import {promisify} from "node:util";
 import {expect, test} from "vitest";
 
-test("loads the preview decorator through the public entry point in native Node ESM", async () => {
-  const runNode = promisify(execFile);
-  const cwd = fileURLToPath(new URL("../", import.meta.url));
-  const tsc = createRequire(import.meta.url).resolve("typescript/bin/tsc");
-  await runNode(process.execPath, [tsc, "--project", "tsconfig.build.esm.json"], {cwd});
+test.each([
+  {
+    format: "ESM",
+    buildConfig: "tsconfig.build.esm.json",
+    inputType: "module",
+    loadPreview: 'import preview from "storybook-addon-deep-controls/preview";',
+  },
+  {
+    format: "CommonJS",
+    buildConfig: "tsconfig.build.cjs.json",
+    inputType: "commonjs",
+    loadPreview: 'const {default: preview} = require("storybook-addon-deep-controls/preview");',
+  },
+])(
+  "loads the preview decorator through the public entry point in native Node $format",
+  async ({buildConfig, inputType, loadPreview}) => {
+    const runNode = promisify(execFile);
+    const cwd = fileURLToPath(new URL("../", import.meta.url));
+    const tsc = createRequire(import.meta.url).resolve("typescript/bin/tsc");
+    await runNode(process.execPath, [tsc, "--project", buildConfig], {cwd});
 
-  const {stdout: previewDecoratorType} = await runNode(
-    process.execPath,
-    [
-      "--input-type=module",
-      "--eval",
-      `import preview from "storybook-addon-deep-controls/preview";
-       process.stdout.write(typeof preview.decorators?.[0]);`,
-    ],
-    {cwd},
-  );
+    const {stdout: previewDecoratorType} = await runNode(
+      process.execPath,
+      [
+        `--input-type=${inputType}`,
+        "--eval",
+        `${loadPreview}\nprocess.stdout.write(typeof preview.decorators?.[0]);`,
+      ],
+      {cwd},
+    );
 
-  expect(previewDecoratorType).toBe("function");
-}, 30_000);
+    expect(previewDecoratorType).toBe("function");
+  },
+  30_000,
+);
