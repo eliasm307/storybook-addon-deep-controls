@@ -41,8 +41,8 @@ class Waits {
       {state: "visible"},
     );
 
-    // Storybook 11 exposes Controls as a named tabpanel.
-    await expect(this.object.controlsPanel.getByRole("table")).toBeVisible();
+    // The Controls table can render after the preview marks itself loaded.
+    await this.object.controlsPanel.getByRole("table").waitFor({state: "visible"});
   }
 }
 
